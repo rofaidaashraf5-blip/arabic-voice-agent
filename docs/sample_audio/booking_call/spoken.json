@@ -1,0 +1,42 @@
+{
+  "voice": "piper ar_JO-clartts-medium",
+  "language": "ar_JO (Arabic, Jordan), Modern Standard Arabic reading",
+  "dataset": "CLArTTS, https://www.clartts.com/",
+  "license": "Attribution 4.0 International (CC BY 4.0)",
+  "synthesis": "local, offline, no API key",
+  "length_scale": 1.3,
+  "turns": [
+    {
+      "file": "turn-01.wav",
+      "text": "السلام عليكم"
+    },
+    {
+      "file": "turn-02.wav",
+      "text": "أريد حجز موعد"
+    },
+    {
+      "file": "turn-03.wav",
+      "text": "اسمي أحمد محمود"
+    },
+    {
+      "file": "turn-04.wav",
+      "text": "أريد كشف"
+    },
+    {
+      "file": "turn-05.wav",
+      "text": "بكرة"
+    },
+    {
+      "file": "turn-06.wav",
+      "text": "الساعة العاشرة صباحا"
+    },
+    {
+      "file": "turn-07.wav",
+      "text": "رقمي هو صفر واحد صفر واحد اثنان ثلاثة أربعة خمسة ستة سبعة ثمانية"
+    },
+    {
+      "file": "turn-08.wav",
+      "text": "تمام"
+    }
+  ]
+}

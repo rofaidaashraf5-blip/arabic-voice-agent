@@ -6,4 +6,5 @@
 #   faster-whisper  -> local speech recognition (ASR_ENGINE=faster_whisper)
 #   gTTS            -> online text to speech (TTS_ENGINE=online)
 #   espeak-ng       -> local text to speech, system binary (TTS_ENGINE=local)
+#   piper-tts       -> only to regenerate the sample audio in docs/sample_audio/
 pytest>=8.0

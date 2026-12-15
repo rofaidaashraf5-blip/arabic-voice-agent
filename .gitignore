@@ -14,11 +14,12 @@ runs/
 *.db-shm
 *.sqlite3
 
-# Audio and model files
+# Audio and model files (the committed sample evidence is exempt)
 *.wav
 *.mp3
 *.ogg
 models/
+!docs/sample_audio/**/*.wav
 
 # Secrets and local config
 .env

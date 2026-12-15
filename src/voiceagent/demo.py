@@ -13,6 +13,8 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
+from .asr.base import ASREngine, ASREngineUnavailable
+from .asr.faster_whisper_engine import CLINIC_PROMPT_AR, DEFAULT_MODEL_SIZE, FasterWhisperASR
 from .booking.store import AppointmentStore
 from .config import ClinicConfig, default_config
 from .dialogue.manager import DialogueManager
@@ -145,6 +147,125 @@ def _print_call(call: ScriptedCall, session: CallSession, files: Dict[str, Path]
     print(f"  files   : {files['transcript']}")
     print(f"            {files['state']}")
     print(f"            {files['summary']}")
+
+
+def transcribe_turns(audio_path: Path, engine: ASREngine) -> List[Tuple[str, str]]:
+    """Turn an audio file or directory into the caller's turns, in order.
+
+    A directory contributes one turn per wav file (the per-turn recordings in
+    ``docs/sample_audio``), sorted by name. A single file contributes one turn
+    per recognised segment, so a whole call can be fed in as one recording.
+    """
+    path = Path(audio_path)
+    if path.is_dir():
+        files = sorted(path.glob("turn-*.wav")) or sorted(path.glob("*.wav"))
+        if not files:
+            raise FileNotFoundError(f"no wav files in {path}")
+        return [(file.name, engine.transcribe(file).text) for file in files]
+    if not path.exists():
+        raise FileNotFoundError(f"audio file not found: {path}")
+    transcription = engine.transcribe(path)
+    if len(transcription.segments) > 1:
+        return [
+            (f"{path.name} segment {index}", segment.text)
+            for index, segment in enumerate(transcription.segments, start=1)
+        ]
+    return [(path.name, transcription.text)]
+
+
+def run_audio_demo(
+    audio_path: Path,
+    out_dir: Optional[Path] = None,
+    db_path: Optional[Path] = None,
+    today: Optional[date] = None,
+    engine: Optional[ASREngine] = None,
+    config: Optional[ClinicConfig] = None,
+    verbose: bool = True,
+) -> DemoRun:
+    """Run one call where the caller's turns come from audio instead of a script.
+
+    Speech recognition produces the text, then the same dialogue manager, the
+    same validators and the same booking store take over. If recognition mangles
+    a slot the agent asks again, and after the clarification limit it hands the
+    call to a human rather than booking something it did not hear.
+    """
+    clinic = config or default_config()
+    run_day = today or date.today()
+    recogniser = engine or FasterWhisperASR(
+        model_size=DEFAULT_MODEL_SIZE,
+        language="ar",
+        beam_size=5,
+        initial_prompt=CLINIC_PROMPT_AR,
+    )
+    if not recogniser.is_available():
+        raise ASREngineUnavailable(
+            "speech recognition needs the optional dependency: pip install faster-whisper"
+        )
+
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    output = Path(out_dir) if out_dir is not None else Path("runs") / f"audio-demo-{stamp}"
+    output.mkdir(parents=True, exist_ok=True)
+    database = Path(db_path) if db_path is not None else output / "appointments.db"
+
+    turns = transcribe_turns(Path(audio_path), recogniser)
+    call = ScriptedCall(
+        label="audio",
+        description=f"One call driven by speech recognition from {Path(audio_path).name}",
+        utterances=tuple(text for _source, text in turns),
+    )
+
+    store = AppointmentStore(database, clinic)
+    writer = SessionWriter(output, clinic)
+    run = DemoRun(out_dir=output, db_path=database)
+    try:
+        manager = DialogueManager(clinic, store, RuleBasedNLU(), today=run_day)
+        manager.run_script(list(call.utterances))
+        manager.close()
+        files = writer.write(manager.session, label=call.label)
+        run.calls.append((call, manager.session, files))
+        run.counts = store.counts_by_status()
+    finally:
+        store.close()
+
+    if verbose:
+        print("")
+        print(f"=== audio: {audio_path} (model {recogniser.model_size})")
+        caller_turns = [turn for turn in manager.session.turns if turn.speaker == "caller"]
+        for (source, heard), turn in zip(turns, caller_turns):
+            print(f"  {source:16} heard: {heard}")
+            print(f"  {'':16} agent: {turn.state}")
+        _print_call(call, manager.session, run.calls[0][2])
+        print("")
+        print("=== run summary")
+        print(f"  database       : {database}")
+        print(f"  appointments   : {run.counts}")
+        booking = run.booking
+        if booking is not None:
+            print(
+                f"  real booking   : {booking.booking_id.upper()} | {booking.slot_date} "
+                f"{booking.slot_time} | {booking.service} | {booking.patient_name} | "
+                f"{booking.status}"
+            )
+        else:
+            print(
+                f"  real booking   : none (call {manager.session.outcome}, "
+                f"{manager.session.escalation_reason or 'no escalation reason'})"
+            )
+
+    (output / "audio-demo.json").write_text(
+        json.dumps(
+            {
+                "audio": str(audio_path),
+                "model": recogniser.model_size,
+                "turns": [{"source": source, "heard": heard} for source, heard in turns],
+                **run.as_dict(),
+            },
+            ensure_ascii=False,
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+    return run
 
 
 def run_demo(

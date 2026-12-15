@@ -20,7 +20,8 @@ from .asr import FasterWhisperASR
 from .asr.base import ASREngineUnavailable
 from .booking.store import AppointmentStore
 from .config import default_config
-from .demo import run_demo
+from .asr.faster_whisper_engine import FasterWhisperASR, CLINIC_PROMPT_AR
+from .demo import run_audio_demo, run_demo
 from .dialogue.manager import DialogueManager
 from .logging_config import configure_logging
 from .nlu.base import NLUContext
@@ -51,6 +52,22 @@ def _parser() -> argparse.ArgumentParser:
         action="store_true",
         help="also run the cancellation call after the booking",
     )
+    demo.add_argument(
+        "--audio",
+        type=Path,
+        default=None,
+        help="drive one call from a wav file or a directory of per-turn wavs",
+    )
+    demo.add_argument(
+        "--model",
+        default=None,
+        help="whisper model size for --audio (tiny, base, small, medium, large-v3)",
+    )
+    demo.add_argument(
+        "--no-prompt",
+        action="store_true",
+        help="do not give speech recognition the clinic vocabulary prompt",
+    )
 
     simulate = sub.add_parser("simulate", help="talk to the agent in a terminal")
     simulate.add_argument("--db", type=Path, default=Path("runs/simulate.db"))
@@ -79,7 +96,28 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _cmd_demo(args: argparse.Namespace) -> int:
-    run = run_demo(out_dir=args.out, db_path=args.db, today=args.today, include_cancel=args.with_cancel)
+    if args.audio is not None:
+        engine = FasterWhisperASR(
+            model_size=args.model or FasterWhisperASR().model_size,
+            language="ar",
+            beam_size=5,
+            initial_prompt=None if args.no_prompt else CLINIC_PROMPT_AR,
+        )
+        try:
+            run_audio_demo(
+                args.audio,
+                out_dir=args.out,
+                db_path=args.db,
+                today=args.today,
+                engine=engine,
+            )
+        except (ASREngineUnavailable, FileNotFoundError) as error:
+            print(f"audio demo: {error}", file=sys.stderr)
+            return 2
+        return 0
+    run = run_demo(
+        out_dir=args.out, db_path=args.db, today=args.today, include_cancel=args.with_cancel
+    )
     return 0 if run.booking is not None else 1
 
 

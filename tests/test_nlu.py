@@ -171,3 +171,42 @@ def test_build_nlu_selects_a_provider_explicitly() -> None:
     assert build_nlu("llm").name == "llm"
     with pytest.raises(ValueError):
         build_nlu("telepathy")
+
+
+@pytest.mark.parametrize(
+    ("utterance", "expected_time"),
+    [
+        ("الساعة العاشرة صباحا", "10:00"),
+        ("الساعة التاسعة والنصف", "09:30"),
+        ("الساعة عشر الصبح", "10:00"),
+        ("الساعة العاشرة مساء", "22:00"),
+    ],
+)
+def test_spoken_hour_words_are_understood(
+    nlu: RuleBasedNLU, context: NLUContext, utterance: str, expected_time: str
+) -> None:
+    assert nlu.parse(utterance, context).entities.time == expected_time
+
+
+def test_a_phone_number_spelled_out_loud_is_understood(
+    nlu: RuleBasedNLU, context: NLUContext
+) -> None:
+    utterance = "رقمي صفر واحد صفر واحد اثنان ثلاثة أربعة خمسة ستة سبعة ثمانية"
+    assert nlu.parse(utterance, context).entities.phone == "01012345678"
+
+
+def test_msa_yes_is_an_affirmation(nlu: RuleBasedNLU, context: NLUContext) -> None:
+    assert nlu.parse("نعم", context).intent is Intent.AFFIRM
+
+
+def test_spoken_digits_survive_a_stray_word_from_recognition(
+    nlu: RuleBasedNLU, context: NLUContext
+) -> None:
+    heard = "رقمه وصفر واحد وصفر واحد اثنان ثلاثة في اربعة خمسة الستة سبعة ثمانية"
+    assert nlu.parse(heard, context).entities.phone == "01012345678"
+
+
+def test_a_short_run_of_digit_words_is_not_a_phone(
+    nlu: RuleBasedNLU, context: NLUContext
+) -> None:
+    assert nlu.parse("خمسة ستة سبعة", context).entities.phone is None

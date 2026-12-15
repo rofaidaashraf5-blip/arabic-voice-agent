@@ -77,6 +77,7 @@ RULES: Tuple[IntentRule, ...] = (
     # Short answers.
     IntentRule(Intent.AFFIRM, "affirm.yes", r"^(ايوه|ايوا|ايوة|ايوه كده|تمام|ماشي|اكيد|بالتاكيد|طبعا|اوك|اوكيه|اوكي|يلا|yes|ok|okay|sure)\b", 2.0),
     IntentRule(Intent.AFFIRM, "affirm.verb", r"\b(ايوه|تمام)\b", 1.5),
+    IntentRule(Intent.AFFIRM, "affirm.msa", r"^(نعم|اجل تمام|بلى)\b", 2.0),
     IntentRule(Intent.DENY, "deny.no", r"^(لا|لأ|مش|no|nope)\b", 2.0),
     IntentRule(Intent.DENY, "deny.refuse", r"(مش\s+عايز|مش\s+عاوزه|خلاص\s+لا|بلاش)", 2.0),
     # Social turns.
@@ -269,6 +270,8 @@ _PERIOD_WORDS: Tuple[Tuple[str, int], ...] = (
     ("الضهر", 12),
     ("العصر", 12),
     ("المسا", 12),
+    ("مساء", 12),
+    ("مسائا", 12),
     ("بالليل", 12),
     ("الليل", 12),
     ("الصبح", 0),
@@ -298,6 +301,18 @@ def extract_time(text: NormalizedText) -> Optional[str]:
         (r"\b(\d{1,2})\s*و\s*(\d{2})\b", 2),
     )
 
+    word_hour = re.search(
+        r"(?:الساعه|الساعة)\s+(?:ال)?(" + "|".join(ARABIC_DIGIT_WORDS) + r")\b", normalized
+    )
+    if word_hour is not None:
+        spoken = word_hour.group(1)
+        hour = int(ARABIC_DIGIT_WORDS[spoken])
+        if re.search(r"(والنصف|و النصف|ونص|والنص)", normalized):
+            minute = 30
+        elif re.search(r"(والربع|و الربع)", normalized):
+            minute = 15
+        return _apply_period(normalized, hour, minute)
+
     for pattern, groups in patterns:
         match = re.search(pattern, normalized)
         if match is None:
@@ -320,6 +335,11 @@ def extract_time(text: NormalizedText) -> Optional[str]:
                 return value
         return None
 
+    return _apply_period(normalized, hour, minute)
+
+
+def _apply_period(normalized: str, hour: int, minute: int) -> Optional[str]:
+    """Shift an hour by the part of day the caller named, then format it."""
     for word, offset in _PERIOD_WORDS:
         if word in normalized:
             if offset == 12 and hour < 12:
@@ -347,6 +367,73 @@ def normalize_msisdn(digits: str) -> Optional[str]:
     return None
 
 
+
+# Callers say numbers, they do not type them: on a phone line a mobile number
+# arrives as "صفر واحد صفر واحد ..." and a time as "الساعة العاشرة". Speech
+# recognition also returns those words, so the understanding layer converts them
+# back to digits. Keys are in normalised form.
+ARABIC_DIGIT_WORDS: Dict[str, str] = {
+    "صفر": "0",
+    "زيرو": "0",
+    "واحد": "1",
+    "واحده": "1",
+    "اثنان": "2",
+    "اثنين": "2",
+    "اتنين": "2",
+    "ثنان": "2",
+    "تنين": "2",
+    "ثلاثه": "3",
+    "تلاته": "3",
+    "ثلاث": "3",
+    "تلات": "3",
+    "اربعه": "4",
+    "اربع": "4",
+    "خمسه": "5",
+    "خمس": "5",
+    "سته": "6",
+    "ست": "6",
+    "سبعه": "7",
+    "سبع": "7",
+    "ثمانيه": "8",
+    "تمانيه": "8",
+    "ثمان": "8",
+    "تمان": "8",
+    "اتمانيه": "8",
+    "اتمانية": "8",
+    "تسعه": "9",
+    "تسع": "9",
+    "تاسعه": "9",
+    "عشره": "10",
+    "عشر": "10",
+    "عاشر": "10",
+    "عاشره": "10",
+}
+
+
+def digits_from_words(normalized: str) -> Optional[str]:
+    """Convert spoken digit words into a digit string.
+
+    A phone number arrives as eight or more digit words in a row. Recognition
+    sometimes drops a stray word between them ("... ثلاثة في اربعة ..."), so the
+    digit words of the utterance are read in order and only the count matters.
+    Eight is the threshold: a phone number has eleven, a house number or a price
+    does not come close.
+    """
+    digits: List[str] = []
+    for word in normalized.split():
+        key = word
+        # Callers join spoken digits with "و" ("صفر واحد وصفر واحد") and
+        # recognition sometimes keeps the article, so both are folded away.
+        for prefix in ("و", "ال"):
+            if key.startswith(prefix) and key[len(prefix):] in ARABIC_DIGIT_WORDS:
+                key = key[len(prefix):]
+        if key in ARABIC_DIGIT_WORDS:
+            digits.append(ARABIC_DIGIT_WORDS[key])
+    if len(digits) >= 8:
+        return "".join(digits)
+    return None
+
+
 def extract_phone(text: NormalizedText) -> Optional[str]:
     """Extract an Egyptian mobile number, allowing spaces inside the digits."""
     normalized = text.normalized
@@ -358,6 +445,9 @@ def extract_phone(text: NormalizedText) -> Optional[str]:
         candidate = normalize_msisdn(match.group(0))
         if candidate is not None:
             return candidate
+    spoken = digits_from_words(normalized)
+    if spoken is not None:
+        return normalize_msisdn(spoken)
     return None
 
 

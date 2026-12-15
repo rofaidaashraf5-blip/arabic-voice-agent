@@ -21,6 +21,13 @@ LOGGER = get_logger("asr.faster_whisper")
 DEFAULT_MODEL_SIZE = "tiny"
 SUPPORTED_MODEL_SIZES = ("tiny", "base", "small", "medium", "large-v3")
 
+# Whisper biases its decoding towards the prompt, so giving it the vocabulary of a
+# clinic call measurably helps on short Arabic utterances (see the README).
+CLINIC_PROMPT_AR = (
+    "مكالمة حجز موعد في عيادة أسنان. كلمات متوقعة: كشف، تنظيف، حشو، تقويم، خلع، "
+    "أشعة، بكرة، النهاردة، الصبح، بعد الظهر، رقم الموبايل، عايز أحجز، ألغي الحجز."
+)
+
 
 class FasterWhisperASR:
     """faster-whisper on the CPU, no network needed once the model is cached."""
@@ -35,6 +42,9 @@ class FasterWhisperASR:
         compute_type: str = "int8",
         language: str = "ar",
         beam_size: int = 1,
+        initial_prompt: Optional[str] = None,
+        vad_filter: bool = True,
+        condition_on_previous_text: bool = False,
     ) -> None:
         if model_size not in SUPPORTED_MODEL_SIZES:
             raise ValueError(
@@ -45,6 +55,11 @@ class FasterWhisperASR:
         self.compute_type = compute_type
         self.language = language
         self.beam_size = beam_size
+        self.initial_prompt = initial_prompt
+        self.vad_filter = vad_filter
+        # One utterance at a time: carrying text across short clips makes the
+        # model repeat the previous phrase.
+        self.condition_on_previous_text = condition_on_previous_text
         self._model = None
 
     def is_available(self) -> bool:
@@ -87,7 +102,9 @@ class FasterWhisperASR:
             str(path),
             language=self.language,
             beam_size=self.beam_size,
-            vad_filter=True,
+            vad_filter=self.vad_filter,
+            initial_prompt=self.initial_prompt,
+            condition_on_previous_text=self.condition_on_previous_text,
         )
         collected: List[Segment] = []
         for segment in segments:

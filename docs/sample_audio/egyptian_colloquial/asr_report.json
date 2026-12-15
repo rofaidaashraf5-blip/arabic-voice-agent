@@ -1,0 +1,291 @@
+{
+  "audio_dir": "docs/sample_audio/egyptian_colloquial",
+  "voice": {
+    "voice": "piper ar_JO-clartts-medium",
+    "language": "ar_JO (Arabic, Jordan), Modern Standard Arabic reading",
+    "dataset": "CLArTTS, https://www.clartts.com/",
+    "license": "Attribution 4.0 International (CC BY 4.0)",
+    "synthesis": "local, offline, no API key",
+    "length_scale": 1.3,
+    "turns": [
+      {
+        "file": "turn-01.wav",
+        "text": "السلام عليكم"
+      },
+      {
+        "file": "turn-02.wav",
+        "text": "ايوه عايز أحجز ميعاد"
+      },
+      {
+        "file": "turn-03.wav",
+        "text": "اسمي أحمد محمود"
+      },
+      {
+        "file": "turn-04.wav",
+        "text": "عايز كشف"
+      },
+      {
+        "file": "turn-05.wav",
+        "text": "بكرة"
+      },
+      {
+        "file": "turn-06.wav",
+        "text": "الساعة 10 الصبح"
+      },
+      {
+        "file": "turn-07.wav",
+        "text": "رقمي 01012345678"
+      },
+      {
+        "file": "turn-08.wav",
+        "text": "تمام"
+      }
+    ]
+  },
+  "models": {
+    "tiny": {
+      "prompt": "مكالمة حجز موعد في عيادة أسنان. كلمات متوقعة: كشف، تنظيف، حشو، تقويم، خلع، أشعة، بكرة، النهاردة، الصبح، بعد الظهر، رقم الموبايل، عايز أحجز، ألغي الحجز.",
+      "beam_size": 5,
+      "turns": [
+        {
+          "file": "turn-01.wav",
+          "spoken": "السلام عليكم",
+          "heard": "أسلام عليكم.",
+          "reference_words": 2,
+          "errors": 1,
+          "wer": 0.5
+        },
+        {
+          "file": "turn-02.wav",
+          "spoken": "ايوه عايز أحجز ميعاد",
+          "heard": "عايز أحجز ميعد.",
+          "reference_words": 4,
+          "errors": 2,
+          "wer": 0.5
+        },
+        {
+          "file": "turn-03.wav",
+          "spoken": "اسمي أحمد محمود",
+          "heard": "أسمي أحمد محمود.",
+          "reference_words": 3,
+          "errors": 0,
+          "wer": 0.0
+        },
+        {
+          "file": "turn-04.wav",
+          "spoken": "عايز كشف",
+          "heard": "رقم الموبايل.",
+          "reference_words": 2,
+          "errors": 2,
+          "wer": 1.0
+        },
+        {
+          "file": "turn-05.wav",
+          "spoken": "بكرة",
+          "heard": "دكرة.",
+          "reference_words": 1,
+          "errors": 1,
+          "wer": 1.0
+        },
+        {
+          "file": "turn-06.wav",
+          "spoken": "الساعة 10 الصبح",
+          "heard": "أساعة، أشعة، أشعة، أصوبة.",
+          "reference_words": 3,
+          "errors": 4,
+          "wer": 1.333
+        },
+        {
+          "file": "turn-07.wav",
+          "spoken": "رقمي 01012345678",
+          "heard": "رقم سفوحة، سفوحة، إفنة سلاثة أربعة حمسة ستسب عثمانية.",
+          "reference_words": 2,
+          "errors": 9,
+          "wer": 4.5
+        },
+        {
+          "file": "turn-08.wav",
+          "spoken": "تمام",
+          "heard": "دمع.",
+          "reference_words": 1,
+          "errors": 1,
+          "wer": 1.0
+        }
+      ],
+      "errors": 20,
+      "reference_words": 18,
+      "wer": 1.111,
+      "dialogue": {
+        "outcome": "escalated",
+        "final_state": "ESCALATED",
+        "escalation_reason": "repeated_invalid_slot",
+        "clarifications": 3,
+        "booking": null,
+        "turns_fed": 5
+      }
+    },
+    "base": {
+      "prompt": "مكالمة حجز موعد في عيادة أسنان. كلمات متوقعة: كشف، تنظيف، حشو، تقويم، خلع، أشعة، بكرة، النهاردة، الصبح، بعد الظهر، رقم الموبايل، عايز أحجز، ألغي الحجز.",
+      "beam_size": 5,
+      "turns": [
+        {
+          "file": "turn-01.wav",
+          "spoken": "السلام عليكم",
+          "heard": "السلام عليكم.",
+          "reference_words": 2,
+          "errors": 0,
+          "wer": 0.0
+        },
+        {
+          "file": "turn-02.wav",
+          "spoken": "ايوه عايز أحجز ميعاد",
+          "heard": "ريو عايز أحجز ميعاد.",
+          "reference_words": 4,
+          "errors": 1,
+          "wer": 0.25
+        },
+        {
+          "file": "turn-03.wav",
+          "spoken": "اسمي أحمد محمود",
+          "heard": "أسمي أحمد محمد.",
+          "reference_words": 3,
+          "errors": 1,
+          "wer": 0.333
+        },
+        {
+          "file": "turn-04.wav",
+          "spoken": "عايز كشف",
+          "heard": "عايز، حجز.",
+          "reference_words": 2,
+          "errors": 1,
+          "wer": 0.5
+        },
+        {
+          "file": "turn-05.wav",
+          "spoken": "بكرة",
+          "heard": "دكرة.",
+          "reference_words": 1,
+          "errors": 1,
+          "wer": 1.0
+        },
+        {
+          "file": "turn-06.wav",
+          "spoken": "الساعة 10 الصبح",
+          "heard": "الساعة عشر صبا.",
+          "reference_words": 3,
+          "errors": 2,
+          "wer": 0.667
+        },
+        {
+          "file": "turn-07.wav",
+          "spoken": "رقمي 01012345678",
+          "heard": "رقم يصف واحد، صف واحد، اثنى ثلاثة أربعة حمسة ستسبعة ثمانية.",
+          "reference_words": 2,
+          "errors": 11,
+          "wer": 5.5
+        },
+        {
+          "file": "turn-08.wav",
+          "spoken": "تمام",
+          "heard": "دمه.",
+          "reference_words": 1,
+          "errors": 1,
+          "wer": 1.0
+        }
+      ],
+      "errors": 18,
+      "reference_words": 18,
+      "wer": 1.0,
+      "dialogue": {
+        "outcome": "escalated",
+        "final_state": "ESCALATED",
+        "escalation_reason": "repeated_invalid_slot",
+        "clarifications": 3,
+        "booking": null,
+        "turns_fed": 6
+      }
+    },
+    "small": {
+      "prompt": "مكالمة حجز موعد في عيادة أسنان. كلمات متوقعة: كشف، تنظيف، حشو، تقويم، خلع، أشعة، بكرة، النهاردة، الصبح، بعد الظهر، رقم الموبايل، عايز أحجز، ألغي الحجز.",
+      "beam_size": 5,
+      "turns": [
+        {
+          "file": "turn-01.wav",
+          "spoken": "السلام عليكم",
+          "heard": "السلام عليكم",
+          "reference_words": 2,
+          "errors": 0,
+          "wer": 0.0
+        },
+        {
+          "file": "turn-02.wav",
+          "spoken": "ايوه عايز أحجز ميعاد",
+          "heard": "أيوه عايز أحجز، أمعاد.",
+          "reference_words": 4,
+          "errors": 1,
+          "wer": 0.25
+        },
+        {
+          "file": "turn-03.wav",
+          "spoken": "اسمي أحمد محمود",
+          "heard": "اسمي أحمد محمول.",
+          "reference_words": 3,
+          "errors": 1,
+          "wer": 0.333
+        },
+        {
+          "file": "turn-04.wav",
+          "spoken": "عايز كشف",
+          "heard": "عايز، أحجز.",
+          "reference_words": 2,
+          "errors": 1,
+          "wer": 0.5
+        },
+        {
+          "file": "turn-05.wav",
+          "spoken": "بكرة",
+          "heard": "بكرة",
+          "reference_words": 1,
+          "errors": 0,
+          "wer": 0.0
+        },
+        {
+          "file": "turn-06.wav",
+          "spoken": "الساعة 10 الصبح",
+          "heard": "الساعة وعشر صبا.",
+          "reference_words": 3,
+          "errors": 2,
+          "wer": 0.667
+        },
+        {
+          "file": "turn-07.wav",
+          "spoken": "رقمي 01012345678",
+          "heard": "رقم صف واحد، صف واحد، إثنة، ثلاثة، أربعة، حمسة، ستة، سبعة، ثمانية.",
+          "reference_words": 2,
+          "errors": 12,
+          "wer": 6.0
+        },
+        {
+          "file": "turn-08.wav",
+          "spoken": "تمام",
+          "heard": "دمو.",
+          "reference_words": 1,
+          "errors": 1,
+          "wer": 1.0
+        }
+      ],
+      "errors": 18,
+      "reference_words": 18,
+      "wer": 1.0,
+      "dialogue": {
+        "outcome": "escalated",
+        "final_state": "ESCALATED",
+        "escalation_reason": "repeated_invalid_slot",
+        "clarifications": 3,
+        "booking": null,
+        "turns_fed": 6
+      }
+    }
+  },
+  "note": "Synthetic Arabic speech from the CC BY 4.0 Piper voice ar_JO-clartts-medium; transcripts produced by faster-whisper on CPU."
+}

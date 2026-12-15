@@ -1,0 +1,42 @@
+{
+  "voice": "piper ar_JO-clartts-medium",
+  "language": "ar_JO (Arabic, Jordan), Modern Standard Arabic reading",
+  "dataset": "CLArTTS, https://www.clartts.com/",
+  "license": "Attribution 4.0 International (CC BY 4.0)",
+  "synthesis": "local, offline, no API key",
+  "length_scale": 1.3,
+  "turns": [
+    {
+      "file": "turn-01.wav",
+      "text": "السلام عليكم"
+    },
+    {
+      "file": "turn-02.wav",
+      "text": "ايوه عايز أحجز ميعاد"
+    },
+    {
+      "file": "turn-03.wav",
+      "text": "اسمي أحمد محمود"
+    },
+    {
+      "file": "turn-04.wav",
+      "text": "عايز كشف"
+    },
+    {
+      "file": "turn-05.wav",
+      "text": "بكرة"
+    },
+    {
+      "file": "turn-06.wav",
+      "text": "الساعة 10 الصبح"
+    },
+    {
+      "file": "turn-07.wav",
+      "text": "رقمي 01012345678"
+    },
+    {
+      "file": "turn-08.wav",
+      "text": "تمام"
+    }
+  ]
+}

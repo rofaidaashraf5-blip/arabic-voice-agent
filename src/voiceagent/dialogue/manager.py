@@ -183,9 +183,18 @@ class DialogueManager:
         return reply
 
     def run_script(self, utterances: List[str]) -> List[AgentTurn]:
-        """Play a whole scripted call, returning every agent turn."""
+        """Play a whole scripted call, returning every agent turn.
+
+        The script stops early when the call reaches a terminal state, which is
+        what happens when a caller asks for a human in the middle of a script.
+        """
         replies = [self.start()]
         for utterance in utterances:
+            if self._state in TERMINAL_STATES:
+                LOGGER.info(
+                    "call finished in %s, ignoring the rest of the script", self._state.value
+                )
+                break
             replies.append(self.handle(utterance))
         return replies
 

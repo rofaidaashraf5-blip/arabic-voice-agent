@@ -48,6 +48,7 @@ export PYTHONPATH=src                              # or: pip install -e .
 
 python -m voiceagent demo                          # scripted call, end to end
 python -m voiceagent demo --with-cancel            # plus a cancellation call
+python -m voiceagent demo --audio docs/sample_audio/booking_call   # speech in, dialogue out
 python -m voiceagent simulate                      # type at the agent yourself
 python -m voiceagent nlu --text "عايز أحجز كشف بكرة الساعة 10"
 python -m voiceagent info                          # config and engine availability
@@ -142,6 +143,8 @@ Two examples of what that buys:
 | `voiceagent/outputs/` | Transcript, state JSON and summary writers |
 | `voiceagent/demo.py` | The scripted calls behind `python -m voiceagent demo` |
 | `voiceagent/cli.py` | `demo`, `simulate`, `nlu`, `audio`, `info` |
+| `scripts/asr_eval.py` | Measures speech recognition on the sample audio and runs the dialogue on what it heard |
+| `scripts/make_sample_audio.py` | Regenerates the committed sample audio with a local Arabic voice |
 
 ## Understanding the caller
 
@@ -219,15 +222,8 @@ path with a clock the test moves forward.
 
 ## Speech in and speech out
 
-Speech recognition is `faster-whisper` on the CPU with int8 weights. The default
-model is `tiny`, the size measured on this project's development machine (one
-CPU core, 1 GB of memory):
-
-| Model | Measured here | Notes |
-| --- | --- | --- |
-| `tiny` | 3.4 s to load and transcribe an 11 s clip, ~289 MB peak RSS | default |
-| `base` | 3.6 s to load and run on a 3 s clip, ~404 MB peak RSS with both models loaded | `--model base` |
-| `small` and larger | not measured | more memory than this machine has to spare |
+Speech recognition is `faster-whisper` on the CPU with int8 weights, behind the
+`ASREngine` interface. The default model is `tiny`, the smallest that runs here.
 
 Speech output is behind an interface with three engines, each stating whether it
 needs a connection:
@@ -240,6 +236,62 @@ needs a connection:
 
 `build_tts` refuses an engine that cannot run instead of degrading silently, so
 a run never claims to have spoken when it wrote text.
+
+### Speech recognition, measured
+
+The audio path was measured, not assumed. `docs/sample_audio/` holds two real
+recordings of the same eight turn booking call, made with a local voice and no
+API key:
+
+- voice: Piper `ar_JO-clartts-medium`, a Jordanian Arabic (MSA) voice finetuned
+  on CLArTTS, licensed **Attribution 4.0 International (CC BY 4.0)**
+- `booking_call/`: the call phrased in MSA, which is what this voice reads
+- `egyptian_colloquial/`: the demo's Egyptian colloquial turns, same voice
+- each directory holds one wav per turn, the whole call as one wav, the spoken
+  text (`spoken.json`) and the measurement (`asr_report.json`)
+- regenerate with `python scripts/make_sample_audio.py --voice <voice.onnx>`
+- re-measure with `python scripts/asr_eval.py --audio docs/sample_audio/booking_call`
+
+Word error rate against the text that was spoken, with the clinic vocabulary
+prompt on, CPU, beam 5:
+
+| Model | MSA booking call | Egyptian colloquial set | What the dialogue did |
+| --- | --- | --- | --- |
+| `tiny` | 68% (19/28 words) | 111% (20/18) | escalated after the clarification limit |
+| `base` | 61% (17/28) | 100% (18/18) | escalated |
+| `small` | 36% (10/28) | 100% (18/18) | escalated |
+
+None of the three booked from this audio, and that is the honest result. The
+detail matters more than the total:
+
+- `small` gets the greeting, the booking intent, the name, the time and the
+  spoken phone number (once the digit words are parsed, which the understanding
+  layer now does: "صفر واحد صفر واحد ..." becomes `01012345678`). It loses two
+  slot words: `كشف` comes back as `كهف` and `بكرة` as `دكرة`.
+- Two lost words are enough to exhaust the clarification limit, so the agent
+  hands the call to a human instead of booking a service and a day it did not
+  hear. That is the safety behaviour working: no booking was written.
+- The Egyptian colloquial set is worse than the MSA set at every size because
+  the voice is an MSA voice: it reads colloquial text with classical case
+  endings, which is out of distribution for the recogniser. The dialect result
+  says more about the voice than about real callers.
+
+What would fix it: a larger model. Whisper's Arabic accuracy improves steeply
+from `small` to `medium` and `large-v3`, and those are the sizes to use for a
+real deployment. They do not fit here: this machine has 1 GB of memory and
+`small` already peaks around 400 MB of model weights, so `medium` and above were
+not measured. A production system also needs real Egyptian telephone audio for
+tuning and evaluation, which no synthetic voice can stand in for.
+
+The audio path itself is wired and runs end to end:
+
+```bash
+python -m voiceagent demo --audio docs/sample_audio/booking_call --model small
+```
+
+It transcribes, feeds the recognised text into the same dialogue, and writes the
+same three artefacts plus `audio-demo.json`. On the committed audio it ends in a
+human handoff with the reason recorded, which is what the transcript shows.
 
 ## What a call leaves behind
 
@@ -317,7 +369,7 @@ python -m pytest
 Result on the development machine (Python 3.10.12, Linux):
 
 ```text
-134 passed in 0.19s
+147 passed in 0.22s
 ```
 
 What they cover:
@@ -334,6 +386,7 @@ What they cover:
 | `tests/test_outputs.py` | the three artefacts and their contents |
 | `tests/test_speech.py` | engine availability, refusal of unavailable engines, ASR errors |
 | `tests/test_demo.py` | the demo's real booking, its artefacts, the escalation call, cancellation, manifest |
+| `tests/test_audio_demo.py` | the audio path with a stub recogniser: recognised turns book, unusable recognition escalates, single file segments, missing path |
 
 ## What is verified, and what needs a key or hardware
 
@@ -342,17 +395,24 @@ Verified by running it here:
 - the whole dialogue, slot filling, validation, offers, confirmation, cancel and
   reschedule, with no network and no key
 - double-booking prevention, hold expiry and cancellation against SQLite
-- the 134 test suite above
-- `faster-whisper` with the `tiny` model on the CPU: it loaded and transcribed an
-  11 second English speech clip correctly in 3.4 s, and the `base` model loaded
-  and ran too. The Arabic code path (`language="ar"`, VAD on) was exercised, but
-  it returned empty text on the synthetic tone used, so **Arabic transcription
-  accuracy is not verified here**: no Arabic speech recording or Arabic voice was
-  available on this machine to test with
-- the demo command producing a real, confirmed booking row
+- the 147 test suite above
+- `faster-whisper` on the CPU with `tiny`, `base` and `small`, measured against
+  real audio: word error rates of 68%, 61% and 36% on the MSA booking call, and
+  111%, 100% and 100% on the Egyptian colloquial set. The Arabic code path runs
+  end to end from wav to a dialogue decision, and the decision on this audio is
+  to escalate
+- spoken digit words becoming a phone number, and spoken hour words becoming a
+  time ("الساعة العاشرة صباحا" is 10:00)
+- the demo command producing a real, confirmed booking row, from a fresh clone
 
 Not verified, because it needs something this environment does not have:
 
+- **Arabic recognition good enough to book.** No model measured here books from
+  the sample audio. `medium` and `large-v3` are the likely fix and need more than
+  this machine's 1 GB of memory, so they are untested
+- **real Egyptian telephone audio.** The committed audio is synthetic; a real
+  caller on a phone line is not represented, and dialect accuracy on real audio
+  remains unmeasured
 - **LLM provider** (`build_nlu("llm")`): needs `OPENAI_API_KEY` and a network
   connection. The request and response handling is written and unit tested only
   for the no-key path, never against the live API
@@ -361,8 +421,8 @@ Not verified, because it needs something this environment does not have:
   Docker image, which was not built here
 - **Docker image**: the Dockerfile is provided but was not built in this
   environment
-- **real telephony audio**: nothing here connects to a phone line; `audio` mode
-  takes a wav file you supply
+- **live telephony**: nothing here connects to a phone line; `--audio` takes a
+  wav file or a directory of wav files you supply
 
 ## Known limitations
 
@@ -378,7 +438,13 @@ Not verified, because it needs something this environment does not have:
   there is no per-clinic script editing yet.
 - Holds expire in ten minutes; a caller who confirms after that is asked again.
 - Speech recognition accuracy depends on the model size and on the audio
-  quality; the default `tiny` model is chosen to fit small machines.
+  quality; the default `tiny` model is chosen to fit small machines, and it is
+  not good enough for Arabic in practice. Use `--model base` or `--model small`.
+- Spoken phone numbers are the weakest part of the audio path: recognition
+  writes them as words, and the dialogue reads digit words back, but a misheard
+  digit is only caught by the readback confirmation before the booking.
+- The sample audio is synthesised, so it measures the pipeline and the models,
+  not a real caller's dialect.
 
 ## ملخص بالعربي
 
@@ -393,6 +459,8 @@ Not verified, because it needs something this environment does not have:
 لنص بـ faster-whisper محلي، والردود بتتقرأ بصوت محلي (espeak-ng) أو أونلاين (gTTS)
 أو تتكتب كنص لو مفيش صوت متاح.
 
+الكلام بيتحول لنص محليًا بـ faster-whisper، وفيه قياس حقيقي في `docs/sample_audio/`: الموديلات tiny و base و small جرّبت على تسجيل عربي، ونسبة الخطأ كانت ٦٨٪ و ٦١٪ و ٣٦٪ على مكالمة بالفصحى، و١٠٠٪+ على نسخة بالعامية المصرية. يعني الموديلات الصغيرة دي مش كفاية للحجز من الصوت، والوكيل بيسأل تاني وبيحوّل لموظف بدل ما يحجز على كلام غلط. الحل: موديل أكبر (medium أو large-v3) بيحتاج رامات أكتر من المتاح هنا، وتسجيلات حقيقية بالمصري.
+
 كل حاجة بتشتغل أوفلاين من غير أي API key، ما عدا حاجتين اختياريتين: مزوّد LLM
 (محتاج مفتاح وإنترنت) والصوت الأونلاين. التشغيل بأمر واحد:
 
@@ -400,4 +468,4 @@ Not verified, because it needs something this environment does not have:
 python -m voiceagent demo
 ```
 
-والاختبارات: `python -m pytest` (134 اختبار ناجح).
+والاختبارات: `python -m pytest` (147 اختبار ناجح).
