@@ -1,0 +1,85 @@
+Call transcript
+session   : call-f422eb60
+started   : 2026-12-15T20:15:42
+finished  : 2026-12-15T20:15:42
+outcome   : booked
+
+[00] AGENT  (INTENT_DISCOVERY)
+     AR: أهلاً بيك في عيادة النور، معك المساعد الصوتي للعيادة. تحب تحجز ميعاد، تلغي حجز، ولا تسأل عن حاجة؟
+     EN: Welcome to Al-Nour Clinic, this is the clinic's voice assistant. Would you like to book an appointment, cancel one, or ask a question?
+
+[01] CALLER (INTENT_DISCOVERY) intent=greeting confidence=0.65
+     AR: السلام عليكم
+
+[01] AGENT  (INTENT_DISCOVERY)
+     AR: أهلاً بيك في عيادة النور، معك المساعد الصوتي للعيادة. تحب تحجز ميعاد، تلغي حجز، ولا تسأل عن حاجة؟
+     EN: Welcome to Al-Nour Clinic, this is the clinic's voice assistant. Would you like to book an appointment, cancel one, or ask a question?
+
+[02] CALLER (INTENT_DISCOVERY) intent=book confidence=0.95
+     AR: ايوه عايز أحجز ميعاد
+
+[02] AGENT  (COLLECT)
+     AR: اسمك إيه من فضلك؟
+     EN: What name should I put on the booking?
+
+[03] CALLER (COLLECT) intent=provide_info confidence=0.75 entities: name=أحمد محمود
+     AR: اسمي أحمد محمود
+
+[03] AGENT  (COLLECT)
+     AR: تحب تحجز إيه؟ عندنا كشف عام، تنظيف، حشو، تقويم، خلع، وأشعة.
+     EN: Which service do you need? We have a check-up, cleaning, filling, orthodontics, extraction and x-ray.
+
+[04] CALLER (COLLECT) intent=book confidence=0.65 entities: service=general_checkup
+     AR: عايز كشف
+
+[04] AGENT  (COLLECT)
+     AR: تحب يوم إيه؟
+     EN: Which day suits you?
+
+[05] CALLER (COLLECT) intent=provide_info confidence=0.75 entities: day=2026-12-16
+     AR: بكرة
+
+[05] AGENT  (COLLECT)
+     AR: الساعة كام تحب؟
+     EN: What time would you like?
+
+[06] CALLER (COLLECT) intent=provide_info confidence=0.75 entities: time=10:00
+     AR: الساعة 10 الصبح
+
+[06] AGENT  (COLLECT)
+     AR: ممكن رقم الموبايل للتواصل؟
+     EN: What mobile number can the clinic reach you on?
+
+[07] CALLER (COLLECT) intent=provide_info confidence=0.75 entities: phone=01012345678
+     AR: رقمي 01012345678
+
+[07] AGENT  (CONFIRM)
+     AR: هسجل لك كشف عام يوم الأربعاء 16/12 الساعة 10:00 الصبح باسم أحمد محمود على رقم 0101 234 5678. أأكد؟
+     EN: I will book a general check-up on Wednesday 16/12 at 10:00 for أحمد محمود on 01012345678. Confirm?
+
+[08] CALLER (CONFIRM) intent=affirm confidence=0.8
+     AR: تمام
+
+[08] AGENT  (BOOKED)
+     AR: اتأكد الحجز. كشف عام يوم الأربعاء 16/12 الساعة 10:00 الصبح، ورقم الحجز BD6D0336252E. لو محتاج تغير الميعاد كلمنا تاني.
+     EN: Your booking is confirmed. general check-up on Wednesday 16/12 at 10:00, booking reference BD6D0336252E. Call again if you need to change it.
+
+[09] CALLER (BOOKED) intent=goodbye confidence=0.65
+     AR: شكراً، سلام
+
+[09] AGENT  (ENDED)
+     AR: شكراً لاتصالك بعيادة النور، يوم سعيد.
+     EN: Thank you for calling Al-Nour Clinic. Have a good day.
+
+State transitions
+  turn 00: GREETING -> INTENT_DISCOVERY (call_started) greeting played
+  turn 01: INTENT_DISCOVERY -> INTENT_DISCOVERY (caller_greeted) greeting repeated
+  turn 02: INTENT_DISCOVERY -> COLLECT (caller_wants_booking)
+  turn 03: COLLECT -> COLLECT (collected:name) valid value accepted
+  turn 04: COLLECT -> COLLECT (collected:service) valid value accepted
+  turn 05: COLLECT -> COLLECT (collected:day) valid value accepted
+  turn 06: COLLECT -> COLLECT (collected:time) valid value accepted
+  turn 07: COLLECT -> COLLECT (collected:phone) valid value accepted
+  turn 07: COLLECT -> CONFIRM (requested_slot_available) 2026-12-16 10:00
+  turn 08: CONFIRM -> BOOKED (booked) bd6d0336252e
+  turn 09: BOOKED -> ENDED (ended:caller_said_goodbye)

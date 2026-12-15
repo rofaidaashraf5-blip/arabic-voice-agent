@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Local state and call artifacts
+runs/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+
+# Audio and model files
+*.wav
+*.mp3
+*.ogg
+models/
+
+# Secrets and local config
+.env
+*.pem
+*.key

@@ -1,0 +1,367 @@
+{
+  "session_id": "call-f422eb60",
+  "started_at": "2026-12-15T20:15:42",
+  "ended_at": "2026-12-15T20:15:42",
+  "final_state": "ENDED",
+  "outcome": "booked",
+  "escalated": false,
+  "escalation_reason": null,
+  "clarification_count": 0,
+  "slots": {
+    "name": {
+      "name": "name",
+      "value": "أحمد محمود",
+      "source": "caller_utterance",
+      "validated": true
+    },
+    "service": {
+      "name": "service",
+      "value": "general_checkup",
+      "source": "caller_utterance",
+      "validated": true
+    },
+    "day": {
+      "name": "day",
+      "value": "2026-12-16",
+      "source": "caller_utterance",
+      "validated": true
+    },
+    "time": {
+      "name": "time",
+      "value": "10:00",
+      "source": "caller_utterance",
+      "validated": true
+    },
+    "phone": {
+      "name": "phone",
+      "value": "01012345678",
+      "source": "caller_utterance",
+      "validated": true
+    }
+  },
+  "booking": {
+    "booking_id": "bd6d0336252e",
+    "slot_date": "2026-12-16",
+    "slot_time": "10:00",
+    "service": "general_checkup",
+    "patient_name": "أحمد محمود",
+    "phone": "01012345678",
+    "status": "confirmed",
+    "created_at": "2026-12-15T20:15:42",
+    "updated_at": "2026-12-15T20:15:42",
+    "hold_expires_at": null
+  },
+  "turns": [
+    {
+      "turn": 0,
+      "speaker": "agent",
+      "text_ar": "أهلاً بيك في عيادة النور، معك المساعد الصوتي للعيادة. تحب تحجز ميعاد، تلغي حجز، ولا تسأل عن حاجة؟",
+      "text_en": "Welcome to Al-Nour Clinic, this is the clinic's voice assistant. Would you like to book an appointment, cancel one, or ask a question?",
+      "state": "INTENT_DISCOVERY",
+      "intent": null,
+      "confidence": null,
+      "entities": {},
+      "matched_rules": []
+    },
+    {
+      "turn": 1,
+      "speaker": "caller",
+      "text_ar": "السلام عليكم",
+      "text_en": "",
+      "state": "INTENT_DISCOVERY",
+      "intent": "greeting",
+      "confidence": 0.65,
+      "entities": {},
+      "matched_rules": [
+        "greeting.hello"
+      ]
+    },
+    {
+      "turn": 1,
+      "speaker": "agent",
+      "text_ar": "أهلاً بيك في عيادة النور، معك المساعد الصوتي للعيادة. تحب تحجز ميعاد، تلغي حجز، ولا تسأل عن حاجة؟",
+      "text_en": "Welcome to Al-Nour Clinic, this is the clinic's voice assistant. Would you like to book an appointment, cancel one, or ask a question?",
+      "state": "INTENT_DISCOVERY",
+      "intent": null,
+      "confidence": null,
+      "entities": {},
+      "matched_rules": []
+    },
+    {
+      "turn": 2,
+      "speaker": "caller",
+      "text_ar": "ايوه عايز أحجز ميعاد",
+      "text_en": "",
+      "state": "INTENT_DISCOVERY",
+      "intent": "book",
+      "confidence": 0.95,
+      "entities": {},
+      "matched_rules": [
+        "book.verb",
+        "book.want_slot",
+        "book.appointment"
+      ]
+    },
+    {
+      "turn": 2,
+      "speaker": "agent",
+      "text_ar": "اسمك إيه من فضلك؟",
+      "text_en": "What name should I put on the booking?",
+      "state": "COLLECT",
+      "intent": null,
+      "confidence": null,
+      "entities": {},
+      "matched_rules": []
+    },
+    {
+      "turn": 3,
+      "speaker": "caller",
+      "text_ar": "اسمي أحمد محمود",
+      "text_en": "",
+      "state": "COLLECT",
+      "intent": "provide_info",
+      "confidence": 0.75,
+      "entities": {
+        "name": "أحمد محمود"
+      },
+      "matched_rules": []
+    },
+    {
+      "turn": 3,
+      "speaker": "agent",
+      "text_ar": "تحب تحجز إيه؟ عندنا كشف عام، تنظيف، حشو، تقويم، خلع، وأشعة.",
+      "text_en": "Which service do you need? We have a check-up, cleaning, filling, orthodontics, extraction and x-ray.",
+      "state": "COLLECT",
+      "intent": null,
+      "confidence": null,
+      "entities": {},
+      "matched_rules": []
+    },
+    {
+      "turn": 4,
+      "speaker": "caller",
+      "text_ar": "عايز كشف",
+      "text_en": "",
+      "state": "COLLECT",
+      "intent": "book",
+      "confidence": 0.65,
+      "entities": {
+        "service": "general_checkup"
+      },
+      "matched_rules": [
+        "book.want_service"
+      ]
+    },
+    {
+      "turn": 4,
+      "speaker": "agent",
+      "text_ar": "تحب يوم إيه؟",
+      "text_en": "Which day suits you?",
+      "state": "COLLECT",
+      "intent": null,
+      "confidence": null,
+      "entities": {},
+      "matched_rules": []
+    },
+    {
+      "turn": 5,
+      "speaker": "caller",
+      "text_ar": "بكرة",
+      "text_en": "",
+      "state": "COLLECT",
+      "intent": "provide_info",
+      "confidence": 0.75,
+      "entities": {
+        "day": "2026-12-16"
+      },
+      "matched_rules": []
+    },
+    {
+      "turn": 5,
+      "speaker": "agent",
+      "text_ar": "الساعة كام تحب؟",
+      "text_en": "What time would you like?",
+      "state": "COLLECT",
+      "intent": null,
+      "confidence": null,
+      "entities": {},
+      "matched_rules": []
+    },
+    {
+      "turn": 6,
+      "speaker": "caller",
+      "text_ar": "الساعة 10 الصبح",
+      "text_en": "",
+      "state": "COLLECT",
+      "intent": "provide_info",
+      "confidence": 0.75,
+      "entities": {
+        "time": "10:00"
+      },
+      "matched_rules": []
+    },
+    {
+      "turn": 6,
+      "speaker": "agent",
+      "text_ar": "ممكن رقم الموبايل للتواصل؟",
+      "text_en": "What mobile number can the clinic reach you on?",
+      "state": "COLLECT",
+      "intent": null,
+      "confidence": null,
+      "entities": {},
+      "matched_rules": []
+    },
+    {
+      "turn": 7,
+      "speaker": "caller",
+      "text_ar": "رقمي 01012345678",
+      "text_en": "",
+      "state": "COLLECT",
+      "intent": "provide_info",
+      "confidence": 0.75,
+      "entities": {
+        "phone": "01012345678"
+      },
+      "matched_rules": []
+    },
+    {
+      "turn": 7,
+      "speaker": "agent",
+      "text_ar": "هسجل لك كشف عام يوم الأربعاء 16/12 الساعة 10:00 الصبح باسم أحمد محمود على رقم 0101 234 5678. أأكد؟",
+      "text_en": "I will book a general check-up on Wednesday 16/12 at 10:00 for أحمد محمود on 01012345678. Confirm?",
+      "state": "CONFIRM",
+      "intent": null,
+      "confidence": null,
+      "entities": {},
+      "matched_rules": []
+    },
+    {
+      "turn": 8,
+      "speaker": "caller",
+      "text_ar": "تمام",
+      "text_en": "",
+      "state": "CONFIRM",
+      "intent": "affirm",
+      "confidence": 0.8,
+      "entities": {},
+      "matched_rules": [
+        "affirm.yes",
+        "affirm.verb"
+      ]
+    },
+    {
+      "turn": 8,
+      "speaker": "agent",
+      "text_ar": "اتأكد الحجز. كشف عام يوم الأربعاء 16/12 الساعة 10:00 الصبح، ورقم الحجز BD6D0336252E. لو محتاج تغير الميعاد كلمنا تاني.",
+      "text_en": "Your booking is confirmed. general check-up on Wednesday 16/12 at 10:00, booking reference BD6D0336252E. Call again if you need to change it.",
+      "state": "BOOKED",
+      "intent": null,
+      "confidence": null,
+      "entities": {},
+      "matched_rules": []
+    },
+    {
+      "turn": 9,
+      "speaker": "caller",
+      "text_ar": "شكراً، سلام",
+      "text_en": "",
+      "state": "BOOKED",
+      "intent": "goodbye",
+      "confidence": 0.65,
+      "entities": {},
+      "matched_rules": [
+        "goodbye.thanks"
+      ]
+    },
+    {
+      "turn": 9,
+      "speaker": "agent",
+      "text_ar": "شكراً لاتصالك بعيادة النور، يوم سعيد.",
+      "text_en": "Thank you for calling Al-Nour Clinic. Have a good day.",
+      "state": "ENDED",
+      "intent": null,
+      "confidence": null,
+      "entities": {},
+      "matched_rules": []
+    }
+  ],
+  "transitions": [
+    {
+      "turn": 0,
+      "from_state": "GREETING",
+      "to_state": "INTENT_DISCOVERY",
+      "trigger": "call_started",
+      "detail": "greeting played"
+    },
+    {
+      "turn": 1,
+      "from_state": "INTENT_DISCOVERY",
+      "to_state": "INTENT_DISCOVERY",
+      "trigger": "caller_greeted",
+      "detail": "greeting repeated"
+    },
+    {
+      "turn": 2,
+      "from_state": "INTENT_DISCOVERY",
+      "to_state": "COLLECT",
+      "trigger": "caller_wants_booking",
+      "detail": ""
+    },
+    {
+      "turn": 3,
+      "from_state": "COLLECT",
+      "to_state": "COLLECT",
+      "trigger": "collected:name",
+      "detail": "valid value accepted"
+    },
+    {
+      "turn": 4,
+      "from_state": "COLLECT",
+      "to_state": "COLLECT",
+      "trigger": "collected:service",
+      "detail": "valid value accepted"
+    },
+    {
+      "turn": 5,
+      "from_state": "COLLECT",
+      "to_state": "COLLECT",
+      "trigger": "collected:day",
+      "detail": "valid value accepted"
+    },
+    {
+      "turn": 6,
+      "from_state": "COLLECT",
+      "to_state": "COLLECT",
+      "trigger": "collected:time",
+      "detail": "valid value accepted"
+    },
+    {
+      "turn": 7,
+      "from_state": "COLLECT",
+      "to_state": "COLLECT",
+      "trigger": "collected:phone",
+      "detail": "valid value accepted"
+    },
+    {
+      "turn": 7,
+      "from_state": "COLLECT",
+      "to_state": "CONFIRM",
+      "trigger": "requested_slot_available",
+      "detail": "2026-12-16 10:00"
+    },
+    {
+      "turn": 8,
+      "from_state": "CONFIRM",
+      "to_state": "BOOKED",
+      "trigger": "booked",
+      "detail": "bd6d0336252e"
+    },
+    {
+      "turn": 9,
+      "from_state": "BOOKED",
+      "to_state": "ENDED",
+      "trigger": "ended:caller_said_goodbye",
+      "detail": ""
+    }
+  ]
+}

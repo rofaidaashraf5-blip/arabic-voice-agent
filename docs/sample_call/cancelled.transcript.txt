@@ -1,0 +1,36 @@
+Call transcript
+session   : call-23d37842
+started   : 2026-12-15T20:15:42
+finished  : 2026-12-15T20:15:42
+outcome   : cancelled
+
+[00] AGENT  (INTENT_DISCOVERY)
+     AR: أهلاً بيك في عيادة النور، معك المساعد الصوتي للعيادة. تحب تحجز ميعاد، تلغي حجز، ولا تسأل عن حاجة؟
+     EN: Welcome to Al-Nour Clinic, this is the clinic's voice assistant. Would you like to book an appointment, cancel one, or ask a question?
+
+[01] CALLER (INTENT_DISCOVERY) intent=cancel confidence=0.7
+     AR: عايز ألغي حجزي
+
+[01] AGENT  (CANCEL_LOOKUP)
+     AR: ممكن رقم الموبايل للتواصل؟
+     EN: What mobile number can the clinic reach you on?
+
+[02] CALLER (CANCEL_LOOKUP) intent=provide_info confidence=0.75 entities: phone=01012345678
+     AR: 01012345678
+
+[02] AGENT  (CANCEL_CONFIRM)
+     AR: لقيت حجز كشف عام يوم الأربعاء 16/12 الساعة 10:00 الصبح. ألغي الحجز؟
+     EN: I found a general check-up booking on Wednesday 16/12 at 10:00. Shall I cancel it?
+
+[03] CALLER (CANCEL_CONFIRM) intent=affirm confidence=0.8
+     AR: ايوه
+
+[03] AGENT  (ENDED)
+     AR: تم إلغاء الحجز، والموعد رجع متاح تاني. شكراً لاتصالك بعيادة النور.
+     EN: The booking is cancelled and the slot is free again. Thank you for calling Al-Nour Clinic.
+
+State transitions
+  turn 00: GREETING -> INTENT_DISCOVERY (call_started) greeting played
+  turn 01: INTENT_DISCOVERY -> CANCEL_LOOKUP (caller_wants_cancellation)
+  turn 02: CANCEL_LOOKUP -> CANCEL_CONFIRM (booking_found) bd6d0336252e 2026-12-16 10:00
+  turn 03: CANCEL_CONFIRM -> ENDED (booking_cancelled) bd6d0336252e

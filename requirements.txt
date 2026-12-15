@@ -1,0 +1,9 @@
+# The agent's core runs on the Python standard library alone: no runtime
+# dependencies are required for the text simulator, the dialogue manager,
+# the booking store or the scripted demo.
+#
+# Optional extras (installed separately, see README):
+#   faster-whisper  -> local speech recognition (ASR_ENGINE=faster_whisper)
+#   gTTS            -> online text to speech (TTS_ENGINE=online)
+#   espeak-ng       -> local text to speech, system binary (TTS_ENGINE=local)
+pytest>=8.0

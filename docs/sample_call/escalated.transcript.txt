@@ -1,0 +1,28 @@
+Call transcript
+session   : call-9053011d
+started   : 2026-12-15T20:15:42
+finished  : 2026-12-15T20:15:42
+outcome   : escalated
+
+[00] AGENT  (INTENT_DISCOVERY)
+     AR: أهلاً بيك في عيادة النور، معك المساعد الصوتي للعيادة. تحب تحجز ميعاد، تلغي حجز، ولا تسأل عن حاجة؟
+     EN: Welcome to Al-Nour Clinic, this is the clinic's voice assistant. Would you like to book an appointment, cancel one, or ask a question?
+
+[01] CALLER (INTENT_DISCOVERY) intent=greeting confidence=0.65
+     AR: مساء الخير
+
+[01] AGENT  (INTENT_DISCOVERY)
+     AR: أهلاً بيك في عيادة النور، معك المساعد الصوتي للعيادة. تحب تحجز ميعاد، تلغي حجز، ولا تسأل عن حاجة؟
+     EN: Welcome to Al-Nour Clinic, this is the clinic's voice assistant. Would you like to book an appointment, cancel one, or ask a question?
+
+[02] CALLER (INTENT_DISCOVERY) intent=human confidence=0.75
+     AR: عايز أتكلم مع حد من العيادة
+
+[02] AGENT  (ESCALATED)
+     AR: تمام، هحولك لواحد من فريق العيادة دلوقتي. استنى لحظة على الخط من فضلك.
+     EN: Of course, I am transferring you to a member of the clinic team now. Please hold the line.
+
+State transitions
+  turn 00: GREETING -> INTENT_DISCOVERY (call_started) greeting played
+  turn 01: INTENT_DISCOVERY -> INTENT_DISCOVERY (caller_greeted) greeting repeated
+  turn 02: INTENT_DISCOVERY -> ESCALATED (escalated:caller_asked_for_human) caller asked for a human

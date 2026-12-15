@@ -1,0 +1,96 @@
+{
+  "session_id": "call-9053011d",
+  "started_at": "2026-12-15T20:15:42",
+  "ended_at": "2026-12-15T20:15:42",
+  "final_state": "ESCALATED",
+  "outcome": "escalated",
+  "escalated": true,
+  "escalation_reason": "caller_asked_for_human",
+  "clarification_count": 0,
+  "slots": {},
+  "booking": null,
+  "turns": [
+    {
+      "turn": 0,
+      "speaker": "agent",
+      "text_ar": "أهلاً بيك في عيادة النور، معك المساعد الصوتي للعيادة. تحب تحجز ميعاد، تلغي حجز، ولا تسأل عن حاجة؟",
+      "text_en": "Welcome to Al-Nour Clinic, this is the clinic's voice assistant. Would you like to book an appointment, cancel one, or ask a question?",
+      "state": "INTENT_DISCOVERY",
+      "intent": null,
+      "confidence": null,
+      "entities": {},
+      "matched_rules": []
+    },
+    {
+      "turn": 1,
+      "speaker": "caller",
+      "text_ar": "مساء الخير",
+      "text_en": "",
+      "state": "INTENT_DISCOVERY",
+      "intent": "greeting",
+      "confidence": 0.65,
+      "entities": {},
+      "matched_rules": [
+        "greeting.daytime"
+      ]
+    },
+    {
+      "turn": 1,
+      "speaker": "agent",
+      "text_ar": "أهلاً بيك في عيادة النور، معك المساعد الصوتي للعيادة. تحب تحجز ميعاد، تلغي حجز، ولا تسأل عن حاجة؟",
+      "text_en": "Welcome to Al-Nour Clinic, this is the clinic's voice assistant. Would you like to book an appointment, cancel one, or ask a question?",
+      "state": "INTENT_DISCOVERY",
+      "intent": null,
+      "confidence": null,
+      "entities": {},
+      "matched_rules": []
+    },
+    {
+      "turn": 2,
+      "speaker": "caller",
+      "text_ar": "عايز أتكلم مع حد من العيادة",
+      "text_en": "",
+      "state": "INTENT_DISCOVERY",
+      "intent": "human",
+      "confidence": 0.75,
+      "entities": {},
+      "matched_rules": [
+        "human.talk"
+      ]
+    },
+    {
+      "turn": 2,
+      "speaker": "agent",
+      "text_ar": "تمام، هحولك لواحد من فريق العيادة دلوقتي. استنى لحظة على الخط من فضلك.",
+      "text_en": "Of course, I am transferring you to a member of the clinic team now. Please hold the line.",
+      "state": "ESCALATED",
+      "intent": null,
+      "confidence": null,
+      "entities": {},
+      "matched_rules": []
+    }
+  ],
+  "transitions": [
+    {
+      "turn": 0,
+      "from_state": "GREETING",
+      "to_state": "INTENT_DISCOVERY",
+      "trigger": "call_started",
+      "detail": "greeting played"
+    },
+    {
+      "turn": 1,
+      "from_state": "INTENT_DISCOVERY",
+      "to_state": "INTENT_DISCOVERY",
+      "trigger": "caller_greeted",
+      "detail": "greeting repeated"
+    },
+    {
+      "turn": 2,
+      "from_state": "INTENT_DISCOVERY",
+      "to_state": "ESCALATED",
+      "trigger": "escalated:caller_asked_for_human",
+      "detail": "caller asked for a human"
+    }
+  ]
+}
